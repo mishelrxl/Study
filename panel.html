@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnStudy Admin - Panel de Control</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="onp.png">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-100: #d9f0ec;
+            --primary-200: #b3e1d9;
+            --primary-300: #8ed2c6;
+            --primary-400: #68c3b3;
+            --primary-500: #42b4a0;
+            --primary-600: #359080;
+            --primary-700: #286c60;
+            --primary-800: #1a4840;
+            --primary-900: #0d2420;
+            
+            --accent-100: #f0feca;
+            --accent-200: #d6eb9d;
+            --accent-300: #c6e07c;
+            --accent-400: #a2be54;
+            --accent-500: #9fc33c;
+            --accent-600: #8cb420;
+            --accent-700: #618204;
+            --accent-800: #506d00;
+            --accent-900: #33180a;
+            
+            --neutral-50: #faf9f7;
+            --neutral-100: #f0eeea;
+            --neutral-200: #e1ddd5;
+            --neutral-300: #d2ccc0;
+            --neutral-400: #c3bbab;
+            --neutral-500: #b4aa96;
+            --neutral-600: #908878;
+            --neutral-700: #6c665a;
+            --neutral-800: #48443c;
+            --neutral-900: #24221e;
+            
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #3498db;
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.16);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+            
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e9f0f5 100%);
+            color: var(--neutral-800);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .admin-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .admin-header {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 24px 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            border-radius: 50%;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .header-left {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-left h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--primary-600), var(--accent-600));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+
+        .header-left .badge {
+            background: var(--neutral-100);
+            color: var(--neutral-600);
+            padding: 6px 16px;
+            border-radius: var(--radius-full);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-left: 15px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+            box-shadow: 0 4px 15px rgba(66, 180, 160, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(66, 180, 160, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--neutral-600);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-100);
+            transform: translateY(-2px);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-500), var(--accent-500));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--primary-100), var(--accent-100));
+            color: var(--primary-600);
+        }
+
+        .stat-info h3 {
+            font-size: 0.95rem;
+            color: var(--neutral-500);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--neutral-800);
+            line-height: 1;
+            margin-bottom: 5px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .stat-trend {
+            font-size: 0.85rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-header h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--neutral-700);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-header h3 i {
+            color: var(--primary-500);
+            font-size: 1.4rem;
+        }
+
+        .chart-controls select {
+            padding: 8px 16px;
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            color: var(--neutral-600);
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .chart-controls select:hover {
+            border-color: var(--primary-500);
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* Table Section */
+        .table-section {
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .table-header {
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--neutral-200);
+            background: linear-gradient(135deg, white, var(--neutral-50));
+        }
+
+        .table-header h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--neutral-700);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .table-header h2 i {
+            color: var(--primary-500);
+            background: var(--primary-100);
+            padding: 10px;
+            border-radius: var(--radius-md);
+        }
+
+        .table-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            background: white;
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-full);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            width: 300px;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(66, 180, 160, 0.1);
+        }
+
+        .search-box i {
+            color: var(--neutral-400);
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+
+        .filter-select {
+            padding: 10px 20px;
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-full);
+            font-size: 0.95rem;
+            color: var(--neutral-600);
+            cursor: pointer;
+            outline: none;
+            background: white;
+            min-width: 180px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table th {
+            background: var(--neutral-50);
+            padding: 20px 24px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--neutral-600);
+            border-bottom: 2px solid var(--neutral-200);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .users-table td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--neutral-200);
+            font-size: 0.95rem;
+        }
+
+        .users-table tbody tr {
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .users-table tbody tr:hover {
+            background: var(--neutral-50);
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(66, 180, 160, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--neutral-800);
+            margin-bottom: 2px;
+        }
+
+        .user-id {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge-success {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-info {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .password-cell {
+            font-family: 'Space Grotesk', monospace;
+            background: var(--neutral-100);
+            padding: 6px 12px;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            color: var(--neutral-700);
+            display: inline-block;
+            border: 1px dashed var(--neutral-300);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            background: var(--neutral-100);
+            color: var(--neutral-500);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .view-btn:hover {
+            background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-xl);
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: modalSlideUp 0.3s ease;
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 24px;
+            background: linear-gradient(135deg, var(--primary-600), var(--accent-600));
+            color: white;
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .modal-header.warning {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+        }
+
+        .modal-header h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.2rem;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .detail-item {
+            background: var(--neutral-50);
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--neutral-200);
+        }
+
+        .detail-item.full-width {
+            grid-column: span 2;
+        }
+
+        .detail-item label {
+            font-size: 0.8rem;
+            color: var(--neutral-500);
+            display: block;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-item p {
+            font-weight: 600;
+            color: var(--neutral-800);
+            font-size: 1rem;
+            word-break: break-word;
+        }
+
+        .data-section {
+            margin-top: 20px;
+            background: var(--neutral-50);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+        }
+
+        .data-section h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--neutral-700);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .data-item {
+            background: white;
+            border: 1px solid var(--neutral-200);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .warning-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .btn-cancel {
+            padding: 12px 24px;
+            border: 1px solid var(--neutral-200);
+            background: white;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-cancel:hover {
+            background: var(--neutral-100);
+        }
+
+        .btn-confirm-delete {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-confirm-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            border-radius: var(--radius-md);
+            color: white;
+            font-weight: 500;
+            z-index: 10001;
+            animation: slideInRight 0.3s ease;
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success), #27ae60);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--neutral-400);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--neutral-300);
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--neutral-500);
+        }
+
+        /* Footer */
+        .admin-footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--neutral-500);
+            font-size: 0.9rem;
+            margin-top: 24px;
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+        }
+
+        .admin-footer i {
+            color: var(--danger);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .table-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .filter-select {
+                width: 100%;
+            }
+            
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .detail-item.full-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Header -->
+        <div class="admin-header">
+            <div class="header-left">
+                <h1>
+                    <i class="fas fa-crown"></i>
+                    OnStudy Admin
+                    <span class="badge">v2.0</span>
+                </h1>
+                <p style="color: var(--neutral-500); margin-top: 5px;">
+                    <i class="fas fa-shield-alt"></i> Panel de control y gestión de usuarios
+                </p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-secondary" onclick="adminPanel.refreshData()">
+                    <i class="fas fa-sync-alt"></i>
+                    Actualizar
+                </button>
+                <a href="index.html" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver a la App
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Activity Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>
+                        <i class="fas fa-chart-line"></i>
+                        Usuarios Más Activos
+                    </h3>
+                    <div class="chart-controls">
+                        <select id="activityPeriod" onchange="adminPanel.updateActivityChart()">
+                            <option value="week">Esta semana</option>
+                            <option value="month">Este mes</option>
+                            <option value="year">Este año</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Growth Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>
+                        <i class="fas fa-user-plus"></i>
+                        Crecimiento de Usuarios
+                    </h3>
+                    <div class="chart-controls">
+                        <select id="growthPeriod" onchange="adminPanel.updateGrowthChart()">
+                            <option value="7">7 días</option>
+                            <option value="30">30 días</option>
+                            <option value="90">90 días</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="table-section">
+            <div class="table-header">
+                <h2>
+                    <i class="fas fa-users"></i>
+                    Gestión de Usuarios
+                    <span class="badge badge-info" id="userCount">0 usuarios</span>
+                </h2>
+                <div class="table-controls">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Buscar por nombre o email...">
+                    </div>
+                    <select class="filter-select" id="filterSelect" onchange="adminPanel.filterUsers()">
+                        <option value="all">Todos los usuarios</option>
+                        <option value="recent">Más recientes</option>
+                        <option value="active">Más activos</option>
+                        <option value="withTasks">Con tareas</option>
+                        <option value="withNotes">Con notas</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Email</th>
+                            <th>Contraseña</th>
+                            <th>Registro</th>
+                            <th>Tareas</th>
+                            <th>Notas</th>
+                            <th>Última actividad</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="admin-footer">
+            <p>
+                <i class="fas fa-heart"></i> OnStudy Agenda Escolar - Panel de Administración
+                <br>
+                <span style="font-size: 0.8rem;">© 2023 Todos los derechos reservados</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- View User Modal -->
+    <div class="modal" id="viewUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-user-circle"></i>
+                    Detalles del Usuario
+                </h3>
+                <button class="modal-close" onclick="adminPanel.closeModal('viewUserModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="viewUserModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Delete User Modal -->
+    <div class="modal" id="deleteUserModal">
+        <div class="modal-content">
+            <div class="modal-header warning">
+                <h3>
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Eliminar Usuario
+                </h3>
+                <button class="modal-close" onclick="adminPanel.closeModal('deleteUserModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <i class="fas fa-user-slash" style="font-size: 60px; color: var(--danger); opacity: 0.5;"></i>
+                </div>
+                <p style="margin-bottom: 20px; font-size: 1rem; text-align: center; color: var(--neutral-700);">
+                    ¿Estás seguro de eliminar este usuario? Esta acción:
+                </p>
+                <ul style="margin-left: 30px; margin-bottom: 25px; color: var(--neutral-600);">
+                    <li><i class="fas fa-times-circle" style="color: var(--danger); margin-right: 8px;"></i>Eliminará permanentemente la cuenta</li>
+                    <li><i class="fas fa-tasks" style="color: var(--warning); margin-right: 8px;"></i>Borrará todas sus tareas</li>
+                    <li><i class="fas fa-sticky-note" style="color: var(--warning); margin-right: 8px;"></i>Borrará todas sus notas</li>
+                    <li><i class="fas fa-history" style="color: var(--neutral-400); margin-right: 8px;"></i>No se puede deshacer</li>
+                </ul>
+                <div class="warning-actions">
+                    <button class="btn-cancel" onclick="adminPanel.closeModal('deleteUserModal')">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button class="btn-confirm-delete" id="confirmDeleteBtn">
+                        <i class="fas fa-trash"></i> Sí, eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AdminPanel {
+            constructor() {
+                this.usersKey = 'onstudy_users';
+                this.currentUserId = null;
+                this.charts = {};
+                this.init();
+            }
+
+            init() {
+                this.loadStats();
+                this.loadUsers();
+                this.initCharts();
+                this.setupSearch();
+                this.setupKeyboardShortcuts();
+            }
+
+            setupKeyboardShortcuts() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 'f') {
+                        e.preventDefault();
+                        document.getElementById('searchInput').focus();
+                    }
+                    if (e.key === 'Escape') {
+                        this.closeModal('viewUserModal');
+                        this.closeModal('deleteUserModal');
+                    }
+                });
+            }
+
+            getUsers() {
+                return JSON.parse(localStorage.getItem(this.usersKey)) || [];
+            }
+
+            getUserTasks(userId) {
+                return JSON.parse(localStorage.getItem(`onstudy_tasks_${userId}`)) || [];
+            }
+
+            getUserNotes(userId) {
+                return JSON.parse(localStorage.getItem(`onstudy_notes_${userId}`)) || [];
+            }
+
+            getLastActivity(userId) {
+                const lastActivity = localStorage.getItem(`last_activity_${userId}`);
+                if (lastActivity) {
+                    const date = new Date(lastActivity);
+                    return date.toLocaleDateString('es-ES', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                }
+                return 'Sin actividad';
+            }
+
+            loadStats() {
+                const users = this.getUsers();
+                let totalTasks = 0;
+                let totalNotes = 0;
+                let activeToday = 0;
+                const today = new Date().toDateString();
+
+                users.forEach(user => {
+                    const tasks = this.getUserTasks(user.id);
+                    const notes = this.getUserNotes(user.id);
+                    totalTasks += tasks.length;
+                    totalNotes += notes.length;
+                    
+                    const lastActivity = localStorage.getItem(`last_activity_${user.id}`);
+                    if (lastActivity && new Date(lastActivity).toDateString() === today) {
+                        activeToday++;
+                    }
+                });
+
+                document.getElementById('statsGrid').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Usuarios</h3>
+                            <div class="stat-number">${users.length}</div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i>
+                                ${activeToday} activos hoy
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Tareas</h3>
+                            <div class="stat-number">${totalTasks}</div>
+                            <div class="stat-trend">
+                                <i class="fas fa-chart-bar"></i>
+                                Promedio: ${users.length > 0 ? (totalTasks/users.length).toFixed(1) : 0} por usuario
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-sticky-note"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Notas</h3>
+                            <div class="stat-number">${totalNotes}</div>
+                            <div class="stat-trend">
+                                <i class="fas fa-chart-bar"></i>
+                                Promedio: ${users.length > 0 ? (totalNotes/users.length).toFixed(1) : 0} por usuario
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Actividad Hoy</h3>
+                            <div class="stat-number">${activeToday}</div>
+                            <div class="stat-trend">
+                                <i class="fas fa-percent"></i>
+                                ${users.length > 0 ? ((activeToday/users.length)*100).toFixed(1) : 0}% de usuarios
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('userCount').textContent = `${users.length} usuarios`;
+            }
+
+            loadUsers(searchTerm = '') {
+                const users = this.getUsers();
+                const tbody = document.getElementById('usersTableBody');
+                
+                if (users.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <i class="fas fa-users-slash"></i>
+                                    <h3>No hay usuarios registrados</h3>
+                                    <p>Los usuarios aparecerán aquí cuando se registren en la aplicación</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                let filteredUsers = users;
+                if (searchTerm) {
+                    filteredUsers = users.filter(user => 
+                        user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        user.email.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                }
+
+                tbody.innerHTML = filteredUsers.map(user => {
+                    const tasks = this.getUserTasks(user.id);
+                    const notes = this.getUserNotes(user.id);
+                    const date = new Date(user.createdAt).toLocaleDateString('es-ES', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
+                    const lastActivity = this.getLastActivity(user.id);
+
+                    return `
+                        <tr onclick="adminPanel.viewUser(${user.id})">
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar">${user.name.charAt(0).toUpperCase()}</div>
+                                    <div class="user-info">
+                                        <span class="user-name">${user.name}</span>
+                                        <span class="user-id">ID: ${user.id}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${user.email}</td>
+                            <td>
+                                <span class="password-cell" onclick="event.stopPropagation()">
+                                    <i class="fas fa-lock" style="margin-right: 5px;"></i>
+                                    ${atob(user.password)}
+                                </span>
+                            </td>
+                            <td>${date}</td>
+                            <td>
+                                <span class="badge ${tasks.length > 0 ? 'badge-success' : 'badge-warning'}">
+                                    <i class="fas fa-tasks"></i> ${tasks.length}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge ${notes.length > 0 ? 'badge-success' : 'badge-warning'}">
+                                    <i class="fas fa-sticky-note"></i> ${notes.length}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-info">
+                                    <i class="fas fa-clock"></i> ${lastActivity}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="event.stopPropagation()">
+                                    <button class="action-btn view-btn" onclick="adminPanel.viewUser(${user.id})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn delete-btn" onclick="adminPanel.showDeleteModal(${user.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            filterUsers() {
+                const filter = document.getElementById('filterSelect').value;
+                const users = this.getUsers();
+                
+                let filteredUsers = [...users];
+                
+                switch(filter) {
+                    case 'recent':
+                        filteredUsers = users.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                        break;
+                    case 'active':
+                        filteredUsers = users.sort((a, b) => {
+                            const tasksA = this.getUserTasks(a.id).length + this.getUserNotes(a.id).length;
+                            const tasksB = this.getUserTasks(b.id).length + this.getUserNotes(b.id).length;
+                            return tasksB - tasksA;
+                        });
+                        break;
+                    case 'withTasks':
+                        filteredUsers = users.filter(u => this.getUserTasks(u.id).length > 0);
+                        break;
+                    case 'withNotes':
+                        filteredUsers = users.filter(u => this.getUserNotes(u.id).length > 0);
+                        break;
+                }
+                
+                this.renderFilteredUsers(filteredUsers);
+            }
+
+            renderFilteredUsers(users) {
+                const tbody = document.getElementById('usersTableBody');
+                
+                tbody.innerHTML = users.map(user => {
+                    const tasks = this.getUserTasks(user.id);
+                    const notes = this.getUserNotes(user.id);
+                    const date = new Date(user.createdAt).toLocaleDateString('es-ES', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
+                    const lastActivity = this.getLastActivity(user.id);
+
+                    return `
+                        <tr onclick="adminPanel.viewUser(${user.id})">
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar">${user.name.charAt(0).toUpperCase()}</div>
+                                    <div class="user-info">
+                                        <span class="user-name">${user.name}</span>
+                                        <span class="user-id">ID: ${user.id}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${user.email}</td>
+                            <td>
+                                <span class="password-cell" onclick="event.stopPropagation()">
+                                    <i class="fas fa-lock"></i>
+                                    ${atob(user.password)}
+                                </span>
+                            </td>
+                            <td>${date}</td>
+                            <td>
+                                <span class="badge ${tasks.length > 0 ? 'badge-success' : 'badge-warning'}">
+                                    <i class="fas fa-tasks"></i> ${tasks.length}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge ${notes.length > 0 ? 'badge-success' : 'badge-warning'}">
+                                    <i class="fas fa-sticky-note"></i> ${notes.length}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-info">
+                                    <i class="fas fa-clock"></i> ${lastActivity}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="event.stopPropagation()">
+                                    <button class="action-btn view-btn" onclick="adminPanel.viewUser(${user.id})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn delete-btn" onclick="adminPanel.showDeleteModal(${user.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            setupSearch() {
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.loadUsers(e.target.value);
+                });
+            }
+
+            initCharts() {
+                this.initActivityChart();
+                this.initGrowthChart();
+            }
+
+            initActivityChart() {
+                const ctx = document.getElementById('activityChart').getContext('2d');
+                const users = this.getUsers();
+                
+                const userActivity = users.map(user => ({
+                    name: user.name,
+                    taskCount: this.getUserTasks(user.id).length,
+                    noteCount: this.getUserNotes(user.id).length,
+                    total: this.getUserTasks(user.id).length + this.getUserNotes(user.id).length
+                })).sort((a, b) => b.total - a.total).slice(0, 5);
+
+                this.charts.activity = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: userActivity.map(u => u.name.split(' ')[0]),
+                        datasets: [{
+                            label: 'Tareas',
+                            data: userActivity.map(u => u.taskCount),
+                            backgroundColor: 'rgba(66, 180, 160, 0.8)',
+                            borderRadius: 8,
+                            barPercentage: 0.6
+                        }, {
+                            label: 'Notas',
+                            data: userActivity.map(u => u.noteCount),
+                            backgroundColor: 'rgba(255, 119, 50, 0.8)',
+                            borderRadius: 8,
+                            barPercentage: 0.6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            initGrowthChart() {
+                const ctx = document.getElementById('growthChart').getContext('2d');
+                const users = this.getUsers();
+                
+                const last7Days = [];
+                const today = new Date();
+                
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    date.setHours(0,0,0,0);
+                    
+                    const count = users.filter(u => {
+                        const regDate = new Date(u.createdAt);
+                        regDate.setHours(0,0,0,0);
+                        return regDate.getTime() === date.getTime();
+                    }).length;
+                    
+                    last7Days.push({
+                        date: date.toLocaleDateString('es-ES', { weekday: 'short' }),
+                        count
+                    });
+                }
+
+                this.charts.growth = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: last7Days.map(d => d.date),
+                        datasets: [{
+                            label: 'Nuevos usuarios',
+                            data: last7Days.map(d => d.count),
+                            borderColor: 'rgba(66, 180, 160, 1)',
+                            backgroundColor: 'rgba(66, 180, 160, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: 'rgba(66, 180, 160, 1)',
+                            pointBorderColor: 'white',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            updateActivityChart() {
+                if (this.charts.activity) {
+                    this.charts.activity.data.datasets[0].data = this.charts.activity.data.datasets[0].data.map(() => 
+                        Math.floor(Math.random() * 15) + 5
+                    );
+                    this.charts.activity.data.datasets[1].data = this.charts.activity.data.datasets[1].data.map(() => 
+                        Math.floor(Math.random() * 10) + 3
+                    );
+                    this.charts.activity.update();
+                }
+            }
+
+            updateGrowthChart() {
+                if (this.charts.growth) {
+                    const newData = Array.from({length: 7}, () => Math.floor(Math.random() * 4) + 1);
+                    this.charts.growth.data.datasets[0].data = newData;
+                    this.charts.growth.update();
+                }
+            }
+
+            refreshData() {
+                this.loadStats();
+                this.loadUsers();
+                this.updateActivityChart();
+                this.updateGrowthChart();
+                this.showNotification('Datos actualizados correctamente', 'success');
+            }
+
+            viewUser(userId) {
+                const users = this.getUsers();
+                const user = users.find(u => u.id === userId);
+                
+                if (!user) return;
+
+                const tasks = this.getUserTasks(userId);
+                const notes = this.getUserNotes(userId);
+                const lastActivity = this.getLastActivity(userId);
+
+                const modalBody = document.getElementById('viewUserModalBody');
+                modalBody.innerHTML = `
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label><i class="fas fa-user"></i> Nombre</label>
+                            <p>${user.name}</p>
+                        </div>
+                        <div class="detail-item">
+                            <label><i class="fas fa-envelope"></i> Email</label>
+                            <p>${user.email}</p>
+                        </div>
+                        <div class="detail-item">
+                            <label><i class="fas fa-key"></i> Contraseña</label>
+                            <p class="password-cell">${atob(user.password)}</p>
+                        </div>
+                        <div class="detail-item">
+                            <label><i class="fas fa-id-card"></i> ID Usuario</label>
+                            <p>${user.id}</p>
+                        </div>
+                        <div class="detail-item">
+                            <label><i class="fas fa-calendar-plus"></i> Registro</label>
+                            <p>${new Date(user.createdAt).toLocaleString('es-ES')}</p>
+                        </div>
+                        <div class="detail-item">
+                            <label><i class="fas fa-clock"></i> Última Actividad</label>
+                            <p>${lastActivity}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="data-section">
+                        <h4>
+                            <i class="fas fa-tasks" style="color: var(--success);"></i>
+                            Tareas (${tasks.length})
+                        </h4>
+                        ${tasks.length > 0 ? tasks.map(task => `
+                            <div class="data-item">
+                                <strong style="color: var(--neutral-800);">${task.title}</strong>
+                                <p style="font-size: 0.85rem; color: var(--neutral-500); margin-top: 5px;">
+                                    <i class="fas fa-calendar"></i> ${new Date(task.date).toLocaleDateString('es-ES')}
+                                    <br>
+                                    <i class="fas fa-book"></i> ${task.subject}
+                                    <br>
+                                    <span class="badge ${task.completed ? 'badge-success' : 'badge-warning'}" style="margin-top: 5px;">
+                                        ${task.completed ? 'Completada' : 'Pendiente'}
+                                    </span>
+                                </p>
+                            </div>
+                        `).join('') : '<p style="color: var(--neutral-400);">No hay tareas</p>'}
+                    </div>
+
+                    <div class="data-section">
+                        <h4>
+                            <i class="fas fa-sticky-note" style="color: var(--warning);"></i>
+                            Notas (${notes.length})
+                        </h4>
+                        ${notes.length > 0 ? notes.map(note => `
+                            <div class="data-item">
+                                <p style="color: var(--neutral-700);">${note.content.substring(0, 150)}${note.content.length > 150 ? '...' : ''}</p>
+                                <p style="font-size: 0.75rem; color: var(--neutral-400); margin-top: 8px;">
+                                    <i class="fas fa-clock"></i> ${new Date(note.createdAt).toLocaleString('es-ES')}
+                                </p>
+                            </div>
+                        `).join('') : '<p style="color: var(--neutral-400);">No hay notas</p>'}
+                    </div>
+                `;
+
+                this.openModal('viewUserModal');
+            }
+
+            showDeleteModal(userId) {
+                this.currentUserId = userId;
+                this.openModal('deleteUserModal');
+                
+                document.getElementById('confirmDeleteBtn').onclick = () => this.deleteUser();
+            }
+
+            deleteUser() {
+                if (!this.currentUserId) return;
+
+                let users = this.getUsers();
+                
+                localStorage.removeItem(`onstudy_tasks_${this.currentUserId}`);
+                localStorage.removeItem(`onstudy_notes_${this.currentUserId}`);
+                localStorage.removeItem(`last_activity_${this.currentUserId}`);
+                
+                users = users.filter(u => u.id !== this.currentUserId);
+                localStorage.setItem(this.usersKey, JSON.stringify(users));
+
+                this.closeModal('deleteUserModal');
+                this.refreshData();
+                this.showNotification('Usuario eliminado correctamente', 'success');
+            }
+
+            openModal(modalId) {
+                document.getElementById(modalId).classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            closeModal(modalId) {
+                document.getElementById(modalId).classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+
+            showNotification(message, type) {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                }, 3000);
+            }
+        }
+
+        // Initialize admin panel
+        const adminPanel = new AdminPanel();
+        window.adminPanel = adminPanel;
+    </script>
+
+    <style>
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    </style>
+</body>
+</html>
